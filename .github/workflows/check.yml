@@ -5,7 +5,12 @@ on:
   schedule:
     - cron: "30 6 * * 1-5"    # 06:30 UTC = 07:30 Warsaw in winter, 08:30 in summer (before Europe opens)
     - cron: "30 12 * * 1-5"   # 12:30 UTC = 13:30 Warsaw in winter, 14:30 in summer (US pre-market)
-  workflow_dispatch:          # lets you run a check now from the Actions tab
+  workflow_dispatch:          # "Run a check now", and searches from the app
+    inputs:
+      lookup:
+        description: "Stock to search for (ticker or company name). Leave empty for a normal check."
+        required: false
+        default: ""
   push:
     paths: ["stockscope-mobile.zip", "watchlist.txt"]   # new app version or edited watchlist: quiet re-check
 
@@ -16,7 +21,7 @@ permissions:
 
 concurrency:
   group: stockscope
-  cancel-in-progress: false
+  cancel-in-progress: false    # a search during a check waits for it, then runs
 
 jobs:
   check:
@@ -45,6 +50,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           EVENT: ${{ github.event_name }}
+          LOOKUP: ${{ github.event.inputs.lookup }}
         run: |
           OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           NAME="${GITHUB_REPOSITORY#*/}"
@@ -55,8 +61,10 @@ jobs:
           fi
           export DEFAULT_BRANCH="$GITHUB_REF_NAME"
           LIST=watchlist.txt; [ -f "$LIST" ] || LIST="$APP/watchlist.txt"
-          NOPUSH=""; [ "$EVENT" = "push" ] && NOPUSH="--no-push"
-          python "$APP/check.py" --watchlist "$LIST" --site "$APP/site" $NOPUSH
+          EXTRA=()
+          [ "$EVENT" = "push" ] && EXTRA+=(--no-push)
+          [ -n "$LOOKUP" ] && EXTRA+=(--lookup "$LOOKUP")
+          python "$APP/check.py" --watchlist "$LIST" --site "$APP/site" "${EXTRA[@]}"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
