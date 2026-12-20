@@ -1,0 +1,66 @@
+# StockScope: pre-market check, twice every weekday. Runs on GitHub's computers, not yours.
+name: StockScope check
+
+on:
+  schedule:
+    - cron: "30 6 * * 1-5"    # 06:30 UTC = 07:30 Warsaw in winter, 08:30 in summer (before Europe opens)
+    - cron: "30 12 * * 1-5"   # 12:30 UTC = 13:30 Warsaw in winter, 14:30 in summer (US pre-market)
+  workflow_dispatch:          # lets you run a check now from the Actions tab
+  push:
+    paths: ["stockscope-mobile.zip", "watchlist.txt"]   # new app version or edited watchlist: quiet re-check
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: stockscope
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the app
+        run: |
+          unzip -q -o stockscope-mobile.zip -d unpacked
+          echo "APP=$(dirname "$(find unpacked -name check.py -print -quit)")" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -q -r "$APP/requirements.txt"
+
+      - name: Check the market and send the notification
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          NAME="${GITHUB_REPOSITORY#*/}"
+          if [ "$(echo "$NAME" | tr '[:upper:]' '[:lower:]')" = "${OWNER}.github.io" ]; then
+            export PAGES_URL="https://${OWNER}.github.io/"
+          else
+            export PAGES_URL="https://${OWNER}.github.io/${NAME}/"
+          fi
+          export DEFAULT_BRANCH="$GITHUB_REF_NAME"
+          LIST=watchlist.txt; [ -f "$LIST" ] || LIST="$APP/watchlist.txt"
+          NOPUSH=""; [ "$EVENT" = "push" ] && NOPUSH="--no-push"
+          python "$APP/check.py" --watchlist "$LIST" --site "$APP/site" $NOPUSH
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.APP }}/site
+      - id: deploy
+        uses: actions/deploy-pages@v4

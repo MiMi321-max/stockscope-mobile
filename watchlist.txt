@@ -1,0 +1,16 @@
+# StockScope watchlist: the stocks checked twice every weekday morning.
+#
+# One ticker per line (or several on a line, separated by spaces).
+# Put ! in front of a stock you're observing: you get alerts for it in the notification.
+# European stocks need their exchange ending: .L London, .DE Germany, .PA Paris, .AS Amsterdam,
+# .MI Milan, .MC Madrid, .SW Zurich, .WA Warsaw. XTB symbols like AAPL.US or PKN.PL also work.
+# Anything after # is ignored. Up to 60 stocks.
+
+# ---- US market
+!AAPL
+!NVDA
+MSFT GOOGL AMZN TSLA META JPM V UNH
+
+# ---- European market
+!ASML.AS
+SAP.DE SIE.DE ALV.DE MC.PA TTE.PA AIR.PA AZN.L SHEL.L HSBA.L
