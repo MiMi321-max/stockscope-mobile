@@ -11,6 +11,10 @@ on:
         description: "Stock to search for (ticker or company name). Leave empty for a normal check."
         required: false
         default: ""
+      quiet:
+        description: "Refresh from the app: no notification (yes/no)"
+        required: false
+        default: "no"
   push:
     paths: ["stockscope-mobile.zip", "watchlist.txt"]   # new app version or edited watchlist: quiet re-check
 
@@ -51,6 +55,7 @@ jobs:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           EVENT: ${{ github.event_name }}
           LOOKUP: ${{ github.event.inputs.lookup }}
+          QUIET: ${{ github.event.inputs.quiet }}
         run: |
           OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           NAME="${GITHUB_REPOSITORY#*/}"
@@ -64,6 +69,7 @@ jobs:
           EXTRA=()
           [ "$EVENT" = "push" ] && EXTRA+=(--no-push)
           [ -n "$LOOKUP" ] && EXTRA+=(--lookup "$LOOKUP")
+          [ "$QUIET" = "yes" ] && EXTRA+=(--no-push --refresh)
           python "$APP/check.py" --watchlist "$LIST" --site "$APP/site" "${EXTRA[@]}"
 
       - uses: actions/configure-pages@v5

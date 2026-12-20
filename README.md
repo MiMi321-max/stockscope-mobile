@@ -30,7 +30,9 @@ Nothing runs on your computer. Your trades are saved on your phone only.
 - **Stock details:** chance of being higher in about 1, 3 and 6 months, every score with the reasons behind it,
   a 90-day chart, the interest and risk check, percentage chances and news.
 - **Search:** type any US or European ticker or company name in the search box and tap Analyse. GitHub analyses
-  it and the result opens about 2 minutes later. One-time setup: More → Search any stock (a GitHub key).
+  it and the result opens about 2 minutes later. One-time setup: More → Search and refresh (a GitHub key).
+- **Refresh:** tap ↻ (top right) for brand-new market data. GitHub runs a quiet check (no notification) and the
+  app updates itself about 2 minutes later. Uses the same key as search.
 - **Alerts:** everything the checks flagged on your observed stocks.
 - **My trades:** your XTB trades, open positions, floating and realized profit or loss.
 
