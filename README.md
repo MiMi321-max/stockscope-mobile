@@ -22,6 +22,16 @@ Nothing runs on your computer. Your trades are saved on your phone only.
 6. **First check:** **Actions** tab → **StockScope check** → **Run workflow** → **Run workflow**. Wait for the green tick (3–5 minutes).
 7. **Open the app:** `https://YOUR-GITHUB-NAME.github.io/stockscope-mobile/` → Chrome menu ⋮ → **Add to Home screen** → **Install**.
 
+## What's in the app
+
+- **Watch:** US / EU switch, a search box, the price-per-share slider and six tabs: Next 48 h, 1-Month Swing (flips),
+  Medium, Long-term (with sort chips), Explosive (unusual interest with a breakout vs pump-and-dump check, including
+  today's biggest movers) and Overview (the original composite score). Stocks you observe are listed first.
+- **Stock details:** chance of being higher in about 1, 3 and 6 months, every score with the reasons behind it,
+  a 90-day chart, the interest and risk check, percentage chances and news.
+- **Alerts:** everything the checks flagged on your observed stocks.
+- **My trades:** your XTB trades, open positions, floating and realized profit or loss.
+
 ## Everyday use
 
 - Mondays to Fridays at about 07:30 and 13:30 Warsaw time in winter (08:30 and 14:30 in summer) you get a notification:
